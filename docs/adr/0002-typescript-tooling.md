@@ -19,8 +19,8 @@ Vitest with 100% coverage. Running on Workers instead of Node changes a few thin
 - Imports use `.ts` extensions (`allowImportingTsExtensions`) and only erasable syntax
   (`erasableSyntaxOnly`), so `scripts/setup.ts` runs directly with Node's type stripping, without
   `tsx`.
-- Coverage is measured for `src/`. `scripts/setup.ts` only reads env vars and calls
-  `setUpTelegram` from `src/bot.ts`, which is tested.
+- Coverage is measured for `src/`. `scripts/setup.ts` is not tested: it only calls Telegram
+  methods with fixed values.
 
 ## Consequences
 

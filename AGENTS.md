@@ -63,7 +63,7 @@ Workers. User-facing setup and usage live in [README.md](README.md); bot behavio
 
 The bot is tiny; keep the code tiny too.
 
-- Few modules with clear jobs: `src/bot.ts` (grammY handlers, messages, command list),
+- Few modules with clear jobs: `src/bot.ts` (grammY handlers, messages, keyboard),
   `src/index.ts` (Worker entry: `fetch` handler, webhook), `scripts/setup.ts` (sets webhook,
   commands and descriptions). Don't split a module or add an abstraction until there is a real second use.
 - No interfaces, ports or dependency-injection parameters just to make code testable. Test

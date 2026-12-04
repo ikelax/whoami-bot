@@ -1,12 +1,5 @@
 // The web build of grammY uses the global `fetch`, which Workers provide.
-import {
-  Bot,
-  Keyboard,
-  type Api,
-  type BotConfig,
-  type Context,
-} from "grammy/web";
-import type { BotCommand } from "grammy/types";
+import { Bot, Keyboard, type BotConfig, type Context } from "grammy/web";
 
 /** Reply to `/start`. */
 export const START_MESSAGE =
@@ -18,20 +11,6 @@ export const HELP_MESSAGE =
   "How to use me:\n" +
   "• Send any message: I reply with your own ID.\n" +
   "• Choose user, Choose group or Choose channel: pick one and I reply with its ID.";
-
-/** Description shown in an empty chat with the bot (SPEC.md, "Setup"). */
-export const DESCRIPTION =
-  "I tell you your Telegram ID and the IDs of users, groups and channels you pick.";
-
-/** Short description shown on the bot's profile (SPEC.md, "Setup"). */
-export const SHORT_DESCRIPTION =
-  "Shows the Telegram IDs of users, groups and channels.";
-
-/** Command menu of private chats. */
-export const COMMANDS: BotCommand[] = [
-  { command: "start", description: "Start the bot" },
-  { command: "help", description: "Show usage help" },
-];
 
 /**
  * Keyboard sent with every reply (SPEC.md, "Private chat"). Telegram opens its own picker and
@@ -75,21 +54,4 @@ export function createBot(token: string, botConfig?: BotConfig<Context>): Bot {
   );
   handlers.on("message", (ctx) => reply(ctx, String(ctx.from.id)));
   return bot;
-}
-
-/**
- * Sets the webhook, the command menu and the descriptions (SPEC.md, "Setup"). Only messages
- * are requested, since the bot handles nothing else.
- */
-export async function setUpTelegram(
-  api: Api,
-  config: { webhookUrl: string; webhookSecret: string },
-): Promise<void> {
-  await api.setWebhook(config.webhookUrl, {
-    secret_token: config.webhookSecret,
-    allowed_updates: ["message"],
-  });
-  await api.setMyCommands(COMMANDS, { scope: { type: "all_private_chats" } });
-  await api.setMyDescription(DESCRIPTION);
-  await api.setMyShortDescription(SHORT_DESCRIPTION);
 }
