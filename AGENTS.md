@@ -43,7 +43,9 @@ Workers. User-facing setup and usage live in [README.md](README.md); bot behavio
 ## TypeScript
 
 - `strict: true` plus `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`,
-  `noImplicitOverride`, `noFallthroughCasesInSwitch`, `verbatimModuleSyntax`.
+  `noImplicitOverride`, `noFallthroughCasesInSwitch`, `noImplicitReturns`,
+  `noPropertyAccessFromIndexSignature`, `allowUnusedLabels: false`, `allowUnreachableCode: false`,
+  `verbatimModuleSyntax`.
 - No `any`. Use `unknown` and narrow.
 - No non-null assertions (`!`) and no `@ts-ignore`. If unavoidable, use
   `@ts-expect-error` with a comment explaining why.
