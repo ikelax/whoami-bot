@@ -12,6 +12,7 @@
     "dev": "wrangler dev",
     "deploy": "wrangler deploy",
     "setup": "node --env-file=.dev.vars scripts/setup.ts",
+    "setup:prod": "node --env-file=.prod.vars scripts/setup.ts",
     "types": "wrangler types --include-runtime=false --include-main-module=false",
     "typecheck": "wrangler types --include-runtime=false --include-main-module=false --check && tsc",
     "lint": "eslint .",

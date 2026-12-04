@@ -14,9 +14,13 @@ It should cost nothing to run and need no server to maintain.
 - The bot and the webhook handler are created on the first request and kept for the isolate's
   lifetime, so `getMe` runs once per isolate instead of once per update.
 - Workers have no startup step, so `setWebhook`, `setMyCommands`, `setMyDescription` and
-  `setMyShortDescription` are called by a one-off script (`npm run setup`) after deploying.
+  `setMyShortDescription` are called by a one-off script (`npm run setup:prod`) after deploying.
 - Secrets (`BOT_TOKEN`, `WEBHOOK_SECRET`) are Worker secrets, listed in `secrets.required` in
-  `wrangler.jsonc`; locally they come from `.dev.vars`.
+  `wrangler.jsonc`.
+- Local testing uses a separate test bot, whose webhook points to a tunnel to `wrangler dev`.
+  Since a webhook is set per bot, this never affects the production bot. The test bot's values
+  are in `.dev.vars` (`npm run dev`, `npm run setup`), the production bot's in `.prod.vars`
+  (`npm run setup:prod`).
 - Workers Logs are enabled (`observability`), so errors logged by the bot are visible.
 
 ## Consequences

@@ -19,18 +19,19 @@ Workers. User-facing setup and usage live in [README.md](README.md); bot behavio
 
 <!-- TODO: keep in sync with package.json scripts -->
 
-| Task                   | Command                                   |
-| ---------------------- | ----------------------------------------- |
-| Run locally            | `npm run dev` (`wrangler dev`)            |
-| Deploy                 | `npm run deploy` (`wrangler deploy`)      |
-| Telegram setup (once)  | `npm run setup`                           |
-| Type check             | `npm run typecheck`                       |
-| Regenerate `Env` types | `npm run types`                           |
-| Lint (fix)             | `npm run lint` (`npm run lint:fix`)       |
-| Format (check)         | `npm run format` (`npm run format:check`) |
-| All tests              | `npm test`                                |
-| Single test file       | `npm test -- path/to/file.test.ts`        |
-| Coverage               | `npm run test:coverage`                   |
+| Task                           | Command                                   |
+| ------------------------------ | ----------------------------------------- |
+| Run locally                    | `npm run dev` (`wrangler dev`)            |
+| Deploy                         | `npm run deploy` (`wrangler deploy`)      |
+| Telegram setup, test bot       | `npm run setup`                           |
+| Telegram setup, production bot | `npm run setup:prod`                      |
+| Type check                     | `npm run typecheck`                       |
+| Regenerate `Env` types         | `npm run types`                           |
+| Lint (fix)                     | `npm run lint` (`npm run lint:fix`)       |
+| Format (check)                 | `npm run format` (`npm run format:check`) |
+| All tests                      | `npm test`                                |
+| Single test file               | `npm test -- path/to/file.test.ts`        |
+| Coverage                       | `npm run test:coverage`                   |
 
 ## Definition of done
 
@@ -78,7 +79,9 @@ The bot is tiny; keep the code tiny too.
 - Create the bot once per isolate (module-level cache), so `getMe` runs once and not on every
   update.
 - Configuration comes from the Worker's `env` binding, typed by `wrangler types`. Secrets
-  (`BOT_TOKEN`, `WEBHOOK_SECRET`) are set with `wrangler secret put`, locally in `.dev.vars`.
+  (`BOT_TOKEN`, `WEBHOOK_SECRET`) are set with `wrangler secret put`. Locally, a separate test bot
+  is used: its values are in `.dev.vars`; `.prod.vars` holds the production bot's values for
+  `npm run setup:prod`.
   Never use `process.env` in Worker code; only `scripts/setup.ts` reads `process.env`.
 
 ## Testing
@@ -105,8 +108,8 @@ The bot is tiny; keep the code tiny too.
 
 ## Boundaries
 
-- Never commit secrets. `.dev.vars` and `.env` are gitignored; document every variable in
-  `.dev.vars.example`.
+- Never commit secrets. `.dev.vars`, `.prod.vars` and `.env` are gitignored; document every
+  variable in `.dev.vars.example` and `.prod.vars.example`.
 - Ask before adding or removing dependencies or changing tsconfig, ESLint, Prettier, Vitest,
   Wrangler or CI config. Propose the change and, if accepted, add an ADR.
 - Never lower the coverage threshold or disable lint rules to make checks pass. Fix the code instead.

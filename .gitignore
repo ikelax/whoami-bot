@@ -2,5 +2,6 @@ node_modules/
 coverage/
 .wrangler/
 .dev.vars
+.prod.vars
 .env
 .DS_Store

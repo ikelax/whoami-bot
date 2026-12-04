@@ -1,0 +1,11 @@
+# Production bot. Copy to .prod.vars; only used by `npm run setup:prod`.
+# BOT_TOKEN and WEBHOOK_SECRET must match the Worker secrets (`npx wrangler secret put <NAME>`).
+
+# Token of the production bot from @BotFather. Required.
+BOT_TOKEN=123456789:replace-me
+
+# Secret Telegram sends with every update (1-256 characters: A-Z a-z 0-9 _ -). Required.
+WEBHOOK_SECRET=replace-me-with-a-long-random-string
+
+# Public https URL of the deployed Worker. Required.
+WEBHOOK_URL=https://whoami-bot.your-subdomain.workers.dev
