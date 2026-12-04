@@ -36,8 +36,7 @@ openssl rand -hex 32
 | `WEBHOOK_SECRET` | `.prod.vars`, `.dev.vars`                  | Secret Telegram sends with every update (1-256 chars: `A-Z a-z 0-9 _ -`) |
 | `WEBHOOK_URL`    | `.prod.vars`, `.dev.vars` (only for setup) | URL Telegram sends updates to                                            |
 
-- `.prod.vars`: the production bot. The Worker URL as `WEBHOOK_URL`. `npm run deploy` uploads
-  the values as Worker secrets, so there is no second place to keep in sync. Copy from
+- `.prod.vars`: the production bot. The Worker URL as `WEBHOOK_URL`. Copy from
   `.prod.vars.example`.
 - `.dev.vars`: the test bot, for `npm run dev`. The tunnel URL as `WEBHOOK_URL`. Copy from
   `.dev.vars.example`.
