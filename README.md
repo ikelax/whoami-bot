@@ -11,13 +11,12 @@ via a webhook. Built with TypeScript and [grammY](https://grammy.dev).
 
 - Node.js 26 and npm
 - A Cloudflare account (the free plan is enough)
-- Two bots from [@BotFather](https://t.me/BotFather), see [Bots](#bots)
+- A bot from [@BotFather](https://t.me/BotFather); for local testing a second one, see [Bots](#bots)
 
 ## Bots
 
-Use two bots: a **production bot** served by the deployed Worker, and a **test bot** for
-[local testing](#local-testing). A webhook is set per bot, so testing never affects the
-production bot.
+The Worker needs a **production bot**. For [local testing](#local-testing), create a second
+**test bot**. A webhook is set per bot, so testing never affects the production bot.
 
 To create a bot, open [@BotFather](https://t.me/BotFather) in Telegram, send `/newbot`, choose a
 name and a username (it must end in `bot`) and copy the token. More in the
@@ -33,12 +32,13 @@ openssl rand -hex 32
 
 | Variable         | Where                                      | Purpose                                                                  |
 | ---------------- | ------------------------------------------ | ------------------------------------------------------------------------ |
-| `BOT_TOKEN`      | Worker secret, `.prod.vars`, `.dev.vars`   | Bot token from @BotFather                                                |
-| `WEBHOOK_SECRET` | Worker secret, `.prod.vars`, `.dev.vars`   | Secret Telegram sends with every update (1-256 chars: `A-Z a-z 0-9 _ -`) |
+| `BOT_TOKEN`      | `.prod.vars`, `.dev.vars`                  | Bot token from @BotFather                                                |
+| `WEBHOOK_SECRET` | `.prod.vars`, `.dev.vars`                  | Secret Telegram sends with every update (1-256 chars: `A-Z a-z 0-9 _ -`) |
 | `WEBHOOK_URL`    | `.prod.vars`, `.dev.vars` (only for setup) | URL Telegram sends updates to                                            |
 
-- `.prod.vars`: the production bot. The Worker URL as `WEBHOOK_URL`; `BOT_TOKEN` and
-  `WEBHOOK_SECRET` must be the same as the Worker secrets. Copy from `.prod.vars.example`.
+- `.prod.vars`: the production bot. The Worker URL as `WEBHOOK_URL`. `npm run deploy` uploads
+  the values as Worker secrets, so there is no second place to keep in sync. Copy from
+  `.prod.vars.example`.
 - `.dev.vars`: the test bot, for `npm run dev`. The tunnel URL as `WEBHOOK_URL`. Copy from
   `.dev.vars.example`.
 
@@ -46,18 +46,17 @@ Both files are gitignored.
 
 ## Deployment
 
-With the production bot's token and webhook secret:
+Fill in `.prod.vars` with the production bot's token and webhook secret; `WEBHOOK_URL` can stay
+a placeholder for the first deployment. Then:
 
 ```sh
 npm install
 npx wrangler login
-npx wrangler secret put BOT_TOKEN
-npx wrangler secret put WEBHOOK_SECRET
 npm run deploy
 ```
 
-`npm run deploy` prints the Worker's URL. Put it into `WEBHOOK_URL` in `.prod.vars`, then run
-once:
+`npm run deploy` uploads the values from `.prod.vars` as Worker secrets and prints the Worker's
+URL. Put it into `WEBHOOK_URL` in `.prod.vars`, then run once:
 
 ```sh
 npm run setup:prod

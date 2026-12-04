@@ -16,7 +16,9 @@ It should cost nothing to run and need no server to maintain.
 - Workers have no startup step, so `setWebhook`, `setMyCommands`, `setMyDescription` and
   `setMyShortDescription` are called by a one-off script (`npm run setup:prod`) after deploying.
 - Secrets (`BOT_TOKEN`, `WEBHOOK_SECRET`) are Worker secrets, listed in `secrets.required` in
-  `wrangler.jsonc`.
+  `wrangler.jsonc`. `npm run deploy` uploads them from `.prod.vars`
+  (`wrangler deploy --secrets-file`), so the setup script and the Worker always use the same
+  values. `WEBHOOK_URL` is uploaded too, since the whole file is; the Worker doesn't use it.
 - Local testing uses a separate test bot, whose webhook points to a tunnel to `wrangler dev`.
   Since a webhook is set per bot, this never affects the production bot. The test bot's values
   are in `.dev.vars` (`npm run dev`, `npm run setup`), the production bot's in `.prod.vars`
