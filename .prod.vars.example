@@ -1,5 +1,6 @@
 # Production bot. Copy to .prod.vars. `npm run deploy` uploads all values as Worker secrets,
 # `npm run setup:prod` uses them to set the webhook.
+# See "Bots" and "Deployment" in README.md.
 
 # Token of the production bot from @BotFather. Required.
 BOT_TOKEN=123456789:replace-me

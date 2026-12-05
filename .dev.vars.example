@@ -1,5 +1,5 @@
 # Test bot. Copy to .dev.vars for local development (`npm run dev`) and `npm run setup`.
-# See "Local testing" in README.md.
+# See "Bots" and "Local testing" in README.md.
 
 # Token of the test bot from @BotFather. Required.
 BOT_TOKEN=123456789:replace-me
