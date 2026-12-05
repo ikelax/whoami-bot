@@ -35,7 +35,8 @@ Workers. User-facing setup and usage live in [README.md](README.md); bot behavio
 
 ## Definition of done
 
-1. `typecheck`, `lint`, `format:check` and `test` all pass.
+1. `typecheck`, `lint`, `format:check` and `test:coverage` all pass, and
+   `npx wrangler deploy --dry-run` succeeds.
 2. New or changed behaviour is covered by tests; bug fixes start with a failing test.
 3. Coverage stays at 100% (Vitest threshold 100%).
 4. Docs are updated (TSDoc, README, ADR — see [Documentation](#documentation)).
