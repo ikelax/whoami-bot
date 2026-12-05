@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   checks:
-    name: Checking code (typing, linting, formatting, testing, dry-run)
+    name: Check code
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
