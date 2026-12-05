@@ -2,8 +2,8 @@
 
 ## Context
 
-The bot follows the structure and tooling of memeify-bot: strict TypeScript, ESLint, Prettier,
-Vitest with 100% coverage. Running on Workers instead of Node changes a few things.
+The bot uses strict TypeScript, ESLint, Prettier and Vitest with 100% coverage. Running on Workers
+instead of Node affects how these tools are set up.
 
 ## Decision
 
