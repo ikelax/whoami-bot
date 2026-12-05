@@ -11,6 +11,7 @@
   "scripts": {
     "dev": "wrangler dev",
     "deploy": "wrangler deploy --secrets-file .prod.vars",
+    "deploy:dry-run": "wrangler deploy --dry-run",
     "setup": "node --env-file=.dev.vars scripts/setup.ts",
     "setup:prod": "node --env-file=.prod.vars scripts/setup.ts",
     "types": "wrangler types --include-runtime=false --include-main-module=false",

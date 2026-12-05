@@ -31,7 +31,7 @@ jobs:
         run: npm run test:coverage
       # Checks that the Worker bundles; needs no Cloudflare credentials.
       - name: Dry run
-        run: npx wrangler deploy --dry-run
+        run: npm run deploy:dry-run
 
   spelling:
     name: Spell Check with Typos

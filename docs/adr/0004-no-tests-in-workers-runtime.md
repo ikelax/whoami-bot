@@ -15,7 +15,7 @@ Keep testing on Node. Arguments:
   (`@vitest/coverage-istanbul`), another dependency.
 - Little to gain: the bot only uses web-standard APIs (`fetch`, `Request`, `Response`), which
   behave the same on Node and Workers.
-- Whether the Worker bundles is already checked by `wrangler deploy --dry-run`.
+- Whether the Worker bundles is already checked by `npm run deploy:dry-run` (`wrangler deploy --dry-run`).
 - A manual check in Telegram after the first deployment covers the rest more cheaply.
 
 ## Consequences

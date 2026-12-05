@@ -23,6 +23,7 @@ Workers. User-facing setup and usage live in [README.md](README.md); bot behavio
 | ------------------------------ | -------------------------------------------------------------- |
 | Run locally                    | `npm run dev` (`wrangler dev`)                                 |
 | Deploy                         | `npm run deploy` (`wrangler deploy --secrets-file .prod.vars`) |
+| Deploy dry run                 | `npm run deploy:dry-run` (`wrangler deploy --dry-run`)         |
 | Telegram setup, test bot       | `npm run setup`                                                |
 | Telegram setup, production bot | `npm run setup:prod`                                           |
 | Type check                     | `npm run typecheck`                                            |
@@ -36,7 +37,7 @@ Workers. User-facing setup and usage live in [README.md](README.md); bot behavio
 ## Definition of done
 
 1. `typecheck`, `lint`, `format:check` and `test:coverage` all pass, and
-   `npx wrangler deploy --dry-run` succeeds.
+   `npm run deploy:dry-run` succeeds.
 2. New or changed behaviour is covered by tests; bug fixes start with a failing test.
 3. Coverage stays at 100% (Vitest threshold 100%).
 4. Docs are updated (TSDoc, README, ADR — see [Documentation](#documentation)).
