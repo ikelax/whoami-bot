@@ -4,6 +4,7 @@ import {
   createBot,
   HELP_MESSAGE,
   KEYBOARD,
+  REQUEST_ID,
   START_MESSAGE,
 } from "../../src/bot.ts";
 import {
@@ -70,7 +71,10 @@ describe("private chat", () => {
     const { bot, calls } = setUp();
     await bot.handleUpdate(
       privateMessage({
-        users_shared: { request_id: 1, users: [{ user_id: 2002 }] },
+        users_shared: {
+          request_id: REQUEST_ID.user,
+          users: [{ user_id: 2002 }],
+        },
       }),
     );
     expect(replies(calls)).toEqual(["2002"]);
@@ -79,10 +83,14 @@ describe("private chat", () => {
   it("replies with the ID of a chosen group or channel", async () => {
     const { bot, calls } = setUp();
     await bot.handleUpdate(
-      privateMessage({ chat_shared: { request_id: 2, chat_id: -1001234 } }),
+      privateMessage({
+        chat_shared: { request_id: REQUEST_ID.group, chat_id: -1001234 },
+      }),
     );
     await bot.handleUpdate(
-      privateMessage({ chat_shared: { request_id: 3, chat_id: -1005678 } }),
+      privateMessage({
+        chat_shared: { request_id: REQUEST_ID.channel, chat_id: -1005678 },
+      }),
     );
     expect(replies(calls)).toEqual(["-1001234", "-1005678"]);
   });

@@ -12,15 +12,18 @@ export const HELP_MESSAGE =
   "• Send any message: I reply with your own ID.\n" +
   "• Choose user, Choose group or Choose channel: pick one and I reply with its ID.";
 
+/** IDs of the picker buttons; Telegram sends them back with the chosen user or chat. */
+export const REQUEST_ID = { user: 1, group: 2, channel: 3 } as const;
+
 /**
  * Keyboard sent with every reply (SPEC.md, "Private chat"). Telegram opens its own picker and
  * sends the chosen ID back as `users_shared` or `chat_shared`. Groups and channels need separate
  * buttons because a request is for one or the other.
  */
 export const KEYBOARD = new Keyboard()
-  .requestUsers("Choose user", 1, { max_quantity: 1 })
-  .requestChat("Choose group", 2, { chat_is_channel: false })
-  .requestChat("Choose channel", 3, { chat_is_channel: true })
+  .requestUsers("Choose user", REQUEST_ID.user, { max_quantity: 1 })
+  .requestChat("Choose group", REQUEST_ID.group, { chat_is_channel: false })
+  .requestChat("Choose channel", REQUEST_ID.channel, { chat_is_channel: true })
   .resized();
 
 /**
