@@ -1,0 +1,41 @@
+{
+  "name": "whoami-bot",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Telegram bot that tells users their Telegram ID and the IDs of users, groups and channels",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=26"
+  },
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy --secrets-file .prod.vars",
+    "deploy:dry-run": "wrangler deploy --dry-run",
+    "setup": "node --env-file=.dev.vars scripts/setup.ts",
+    "setup:prod": "node --env-file=.prod.vars scripts/setup.ts",
+    "types": "wrangler types --include-runtime=false --include-main-module=false",
+    "typecheck": "wrangler types --include-runtime=false --include-main-module=false --check && tsc",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage"
+  },
+  "dependencies": {
+    "grammy": "^1.48.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^26.6.11",
+    "@vitest/coverage-v8": "^5.1.2",
+    "eslint": "^10.16.0",
+    "eslint-config-prettier": "^10.1.9",
+    "prettier": "^3.10.2",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.74.0",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.171.0"
+  }
+}

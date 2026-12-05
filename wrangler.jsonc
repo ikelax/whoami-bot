@@ -1,0 +1,9 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "whoami-bot",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  // Keeps console output (e.g. errors from the bot's error boundary) in Workers Logs.
+  "observability": { "enabled": true },
+  "secrets": { "required": ["BOT_TOKEN", "WEBHOOK_SECRET"] },
+}
