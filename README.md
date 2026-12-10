@@ -66,14 +66,15 @@ of them changes (e.g. a new `WEBHOOK_SECRET` or a changed description).
 
 ## Development
 
-| Task                   | Command                                   |
-| ---------------------- | ----------------------------------------- |
-| Run locally            | `npm run dev`                             |
-| Type check             | `npm run typecheck`                       |
-| Regenerate `Env` types | `npm run types`                           |
-| Lint (fix)             | `npm run lint` (`npm run lint:fix`)       |
-| Format (check)         | `npm run format` (`npm run format:check`) |
-| Tests (with coverage)  | `npm test` (`npm run test:coverage`)      |
+| Task                   | Command                                                 |
+| ---------------------- | ------------------------------------------------------- |
+| Run locally            | `npm run dev`                                           |
+| Type check             | `npm run typecheck`                                     |
+| Regenerate `Env` types | `npm run types`                                         |
+| Lint (fix)             | `npm run lint` (`npm run lint:fix`)                     |
+| Format (check)         | `npm run format` (`npm run format:check`)               |
+| Tests (with coverage)  | `npm test` (`npm run test:coverage`)                    |
+| Mutation testing       | `npm run test:mutation` (report in `reports/mutation/`) |
 
 `npm run dev` serves the Worker locally with the values from `.dev.vars`. To try it with
 Telegram, see [Local testing](#local-testing); tests don't need Telegram at all.

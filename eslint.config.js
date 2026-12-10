@@ -6,7 +6,15 @@ import prettierConfig from "eslint-config-prettier";
 import tseslint from "typescript-eslint";
 
 export default defineConfig(
-  { ignores: ["coverage/", ".wrangler/", "worker-configuration.d.ts"] },
+  {
+    ignores: [
+      "coverage/",
+      ".wrangler/",
+      "reports/",
+      ".stryker-tmp/",
+      "worker-configuration.d.ts",
+    ],
+  },
   {
     files: ["**/*.{js,ts}"],
     extends: [

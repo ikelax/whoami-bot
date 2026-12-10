@@ -38,7 +38,8 @@ the command menu. This happens in the setup step (see [Setup](#setup)), not on e
 
 - The bot runs on Cloudflare Workers and receives updates via a webhook.
 - Requests without the correct secret token (`X-Telegram-Bot-Api-Secret-Token`) are rejected
-  with `401`.
+  with `401`. Exception: if the bot cannot be initialized on a cold start (`getMe` fails), such a
+  request fails with an error instead. It is not handled in either case.
 - After deploying, a setup script runs once and sets:
   - the webhook (`setWebhook`),
   - the commands (`setMyCommands`),

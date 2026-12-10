@@ -33,11 +33,23 @@ Workers. User-facing setup and usage live in [README.md](README.md); bot behavio
 | All tests                      | `npm test`                                                     |
 | Single test file               | `npm test -- path/to/file.test.ts`                             |
 | Coverage                       | `npm run test:coverage`                                        |
+| Mutation testing               | `npm run test:mutation` (`stryker run`)                        |
+| Audit runtime dependencies     | `npm audit --omit=dev`                                         |
+
+## Workflow
+
+- One small task per branch and pull request: one feature, one PR. Split large changes into
+  several PRs.
+- Before implementing, show a short plan (what changes, which tests) and wait until it is
+  approved.
+- Change only what the task asks for: no unrelated refactorings, no new dependencies (see
+  [Boundaries](#boundaries)).
+- Never catch an error without handling it.
 
 ## Definition of done
 
-1. `typecheck`, `lint`, `format:check` and `test:coverage` all pass, and
-   `npm run deploy:dry-run` succeeds.
+1. `typecheck`, `lint`, `format:check`, `test:coverage` and `test:mutation` all pass,
+   `npm audit --omit=dev` finds nothing, and `npm run deploy:dry-run` succeeds.
 2. New or changed behaviour is covered by tests; bug fixes start with a failing test.
 3. Coverage stays at 100% (Vitest threshold 100%).
 4. Docs are updated (TSDoc, README, ADR — see [Documentation](#documentation)).
@@ -100,15 +112,28 @@ The bot is tiny; keep the code tiny too.
   secret token).
 - Prefer a few clear example cases over many; no property-based testing.
 - Test behaviour, not implementation details. No snapshot tests for logic.
+- Each acceptance criterion of the specs is covered by exactly one test.
+- Never weaken, skip or mock away a test, and never hard-code a special case, to make tests pass.
+  Fix the code instead.
+- A surviving mutant marks code no test really checks: add or fix a test. Only for a mutant that
+  no test can kill (an equivalent mutant), disable only its mutator with
+  `// Stryker disable next-line <Mutator>: <reason>` (e.g. `StringLiteral`), not `all`, so the
+  other mutants on that line are still tested.
 
 ## Documentation
 
 - TSDoc on every exported function, type and constant: what it does and why, not how.
 - README: setup, configuration (secrets and vars), running, deployment. Update it whenever
   commands or configuration change.
+- Behaviour is in `SPEC.md`. A spec is at most one page per feature; split a longer one into one
+  spec per feature, with one central document for the domain and the data.
+- Acceptance criteria are written as Given/When/Then.
 - Architecture, dependency and tooling decisions are recorded as ADRs in
-  `docs/adr/NNNN-short-title.md` (sections: Context, Decision, Consequences).
+  `docs/adr/NNNN-short-title.md`, at most one page, with the sections Decision, Why, What changes,
+  Risks and Open questions. ADRs before 0006 use Context, Decision and Consequences.
   Accepted ADRs are never edited; supersede them with a new one.
+- Delete outdated docs instead of keeping them: they mislead future agents. ADRs are not deleted
+  but superseded.
 
 ## Boundaries
 
@@ -116,4 +141,5 @@ The bot is tiny; keep the code tiny too.
   variable in `.dev.vars.example` and `.prod.vars.example`.
 - Ask before adding or removing dependencies or changing tsconfig, ESLint, Prettier, Vitest,
   Wrangler or CI config. Propose the change and, if accepted, add an ADR.
-- Never lower the coverage threshold or disable lint rules to make checks pass. Fix the code instead.
+- Never lower the coverage or mutation score thresholds or disable lint rules to make checks pass.
+  Fix the code instead.
