@@ -1,6 +1,6 @@
 {
   "name": "whoami-bot",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "description": "Telegram bot that tells users their Telegram ID and the IDs of users, groups and channels",
   "license": "MIT",
