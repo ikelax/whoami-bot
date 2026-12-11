@@ -1,23 +1,40 @@
-import { beforeEach, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
-import worker from "../../src/index.ts";
 import { BOT_INFO, privateMessage, USER_ID } from "../helpers.ts";
 
 const env = { BOT_TOKEN: "test-token", WEBHOOK_SECRET: "secret" };
 
-// The bot is created on the first request and captures `fetch` then, so the stub stays the
-// same for the whole file.
-const fetchMock = vi.fn<(url: string, init?: RequestInit) => Promise<Response>>(
-  (url) => {
-    const result = url.endsWith("/getMe") ? BOT_INFO : true;
-    return Promise.resolve(Response.json({ ok: true, result }));
-  },
-);
+/** Answers like Telegram: `getMe` with the bot's identity, every other method with `true`. */
+function telegram(url: string): Promise<Response> {
+  const result = url.endsWith("/getMe") ? BOT_INFO : true;
+  return Promise.resolve(Response.json({ ok: true, result }));
+}
+
+// The Worker creates its bot on the first request and the bot captures `fetch` then, so the
+// stub stays the same for the whole file.
+const fetchMock =
+  vi.fn<(url: string, init?: RequestInit) => Promise<Response>>(telegram);
 vi.stubGlobal("fetch", fetchMock);
 
 beforeEach(() => {
   fetchMock.mockClear();
 });
+
+afterEach(() => {
+  fetchMock.mockImplementation(telegram);
+  vi.restoreAllMocks();
+  vi.useRealTimers();
+});
+
+/**
+ * A freshly loaded Worker, as after a cold start. The Worker keeps its bot for the isolate's
+ * lifetime, so without this a test would depend on the tests before it.
+ */
+async function coldWorker() {
+  vi.resetModules();
+  const { default: worker } = await import("../../src/index.ts");
+  return worker;
+}
 
 function update(secret: string): Request {
   return new Request("https://whoami.example.com", {
@@ -33,18 +50,42 @@ function methods(): string[] {
 }
 
 it("rejects requests without the correct secret token", async () => {
+  const worker = await coldWorker();
   expect((await worker.fetch(update("wrong"), env)).status).toBe(401);
   expect(methods()).not.toContain("sendMessage");
 });
 
 it("passes updates with the correct secret token to the bot", async () => {
+  const worker = await coldWorker();
   const response = await worker.fetch(update("secret"), env);
   expect(response.status).toBe(200);
-  expect(methods()).toEqual(["sendMessage"]);
+  // A second update in the same isolate reuses the bot, so `getMe` runs only once.
+  expect((await worker.fetch(update("secret"), env)).status).toBe(200);
+  expect(methods()).toEqual(["getMe", "sendMessage", "sendMessage"]);
   // grammY sends JSON payloads as a string body.
-  const body = fetchMock.mock.calls[0]?.[1]?.body as string;
+  const body = fetchMock.mock.lastCall?.[1]?.body as string;
   expect(JSON.parse(body)).toMatchObject({
     chat_id: USER_ID,
     text: String(USER_ID),
   });
+});
+
+it("logs the error and answers 200 when Telegram does not answer in time", async () => {
+  const worker = await coldWorker();
+  vi.useFakeTimers();
+  fetchMock.mockImplementation((url) =>
+    url.endsWith("/sendMessage")
+      ? new Promise<Response>(() => undefined)
+      : telegram(url),
+  );
+  const log = vi.spyOn(console, "error").mockImplementation(() => undefined);
+  const response = worker.fetch(update("secret"), env);
+  // grammY's webhook times out after 10 seconds.
+  await vi.advanceTimersByTimeAsync(10_000);
+  expect((await response).status).toBe(200);
+  expect(log).toHaveBeenCalledExactlyOnceWith(
+    "could not handle update",
+    1,
+    expect.any(Error),
+  );
 });

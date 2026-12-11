@@ -13,12 +13,12 @@ let handleUpdate: Handler | undefined;
  */
 export default {
   fetch(request: Request, env: Env): Promise<Response> {
+    // API calls time out before grammY's webhook does (after 10 s), so the error boundary
+    // handles the error and Telegram does not resend the update (SPEC.md, "Errors").
     handleUpdate ??= webhookCallback(
-      createBot(env.BOT_TOKEN),
+      createBot(env.BOT_TOKEN, { client: { timeoutSeconds: 5 } }),
       "cloudflare-mod",
-      {
-        secretToken: env.WEBHOOK_SECRET,
-      },
+      { secretToken: env.WEBHOOK_SECRET },
     );
     return handleUpdate(request);
   },

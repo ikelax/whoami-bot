@@ -1,12 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import {
-  createBot,
-  HELP_MESSAGE,
-  KEYBOARD,
-  REQUEST_ID,
-  START_MESSAGE,
-} from "../../src/bot.ts";
+import { createBot, REQUEST_ID } from "../../src/bot.ts";
 import {
   BOT_INFO,
   command,
@@ -21,6 +15,24 @@ function setUp() {
   return { bot, calls };
 }
 
+/** The buttons every reply carries (SPEC.md, "Private chat"). */
+const BUTTONS = [
+  [
+    {
+      text: "Choose user",
+      request_users: { request_id: REQUEST_ID.user, max_quantity: 1 },
+    },
+    {
+      text: "Choose group",
+      request_chat: { request_id: REQUEST_ID.group, chat_is_channel: false },
+    },
+    {
+      text: "Choose channel",
+      request_chat: { request_id: REQUEST_ID.channel, chat_is_channel: true },
+    },
+  ],
+];
+
 /** Text and keyboard of every `sendMessage` call. */
 function replies(calls: ReturnType<typeof setUp>["calls"]) {
   return calls.map(({ method, payload }) => {
@@ -31,7 +43,21 @@ function replies(calls: ReturnType<typeof setUp>["calls"]) {
       reply_markup: unknown;
     };
     expect(chat_id).toBe(USER_ID);
-    expect(reply_markup).toEqual(KEYBOARD);
+    expect(reply_markup).toMatchObject({ keyboard: BUTTONS });
+    // Telegram requires the request IDs within a message to be unique.
+    const { keyboard } = reply_markup as {
+      keyboard: {
+        request_users?: { request_id: number };
+        request_chat?: { request_id: number };
+      }[][];
+    };
+    const ids = keyboard
+      .flat()
+      .map(
+        (button) =>
+          button.request_users?.request_id ?? button.request_chat?.request_id,
+      );
+    expect(new Set(ids).size).toBe(ids.length);
     return text;
   });
 }
@@ -45,7 +71,13 @@ describe("private chat", () => {
     const { bot, calls } = setUp();
     await bot.handleUpdate(privateMessage(command("/start")));
     await bot.handleUpdate(privateMessage(command("/help")));
-    expect(replies(calls)).toEqual([START_MESSAGE, HELP_MESSAGE]);
+    expect(replies(calls)).toEqual([
+      "Hi! Send me any message and I'll reply with your Telegram ID.\n\n" +
+        "Use the buttons below to get the ID of a user, group or channel. /help shows more.",
+      "How to use me:\n" +
+        "• Send any message: I reply with your own ID.\n" +
+        "• Choose user, Choose group or Choose channel: pick one and I reply with its ID.",
+    ]);
   });
 
   it("replies to any other message with the sender's own ID", async () => {
@@ -109,7 +141,11 @@ describe("private chat", () => {
     await expect(
       bot.handleUpdate(privateMessage({ text: "hello" })),
     ).resolves.toBeUndefined();
-    expect(log).toHaveBeenCalledOnce();
+    expect(log).toHaveBeenCalledExactlyOnceWith(
+      "could not handle update",
+      1,
+      expect.any(Error),
+    );
   });
 });
 
