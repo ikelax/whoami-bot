@@ -49,7 +49,7 @@ export function createBot(token: string, botConfig?: BotConfig<Context>): Bot {
   handlers.on("msg:users_shared", (ctx) =>
     reply(
       ctx,
-      // Stryker disable next-line StringLiteral: max_quantity is 1, so there is only ever one ID to join
+      // Stryker disable next-line StringLiteral: max_quantity is 1, so there is only ever one ID to join.
       ctx.msg.users_shared.users.map((user) => user.user_id).join("\n"),
     ),
   );
