@@ -10,8 +10,8 @@ function telegram(url: string): Promise<Response> {
   return Promise.resolve(Response.json({ ok: true, result }));
 }
 
-// The Worker creates its bot on the first request and the bot captures `fetch` then, so the
-// stub stays the same for the whole file.
+// The Worker creates a bot for each request and the bot captures `fetch` then, so the stub
+// stays the same for the whole file.
 const fetchMock =
   vi.fn<(url: string, init?: RequestInit) => Promise<Response>>(telegram);
 vi.stubGlobal("fetch", fetchMock);
@@ -27,8 +27,8 @@ afterEach(() => {
 });
 
 /**
- * A freshly loaded Worker, as after a cold start. The Worker keeps its bot for the isolate's
- * lifetime, so without this a test would depend on the tests before it.
+ * A freshly loaded Worker, as after a cold start. The Worker keeps `getMe`'s result for the
+ * isolate's lifetime, so without this a test would depend on the tests before it.
  */
 async function coldWorker() {
   vi.resetModules();
@@ -59,7 +59,7 @@ it("passes updates with the correct secret token to the bot", async () => {
   const worker = await coldWorker();
   const response = await worker.fetch(update("secret"), env);
   expect(response.status).toBe(200);
-  // A second update in the same isolate reuses the bot, so `getMe` runs only once.
+  // A second update in the same isolate reuses `getMe`'s result, so `getMe` runs only once.
   expect((await worker.fetch(update("secret"), env)).status).toBe(200);
   expect(methods()).toEqual(["getMe", "sendMessage", "sendMessage"]);
   // grammY sends JSON payloads as a string body.
@@ -68,6 +68,21 @@ it("passes updates with the correct secret token to the bot", async () => {
     chat_id: USER_ID,
     text: String(USER_ID),
   });
+});
+
+it("uses changed bindings in the same isolate", async () => {
+  const worker = await coldWorker();
+  expect((await worker.fetch(update("secret"), env)).status).toBe(200);
+  // A deployment that only changes bindings may keep the isolate.
+  const changed = { ...env, BOT_TOKEN: "new-token", WEBHOOK_SECRET: "new" };
+  expect((await worker.fetch(update("secret"), changed)).status).toBe(401);
+  expect((await worker.fetch(update("new"), changed)).status).toBe(200);
+  expect(fetchMock.mock.calls.map(([url]) => url)).toEqual([
+    "https://api.telegram.org/bottest-token/getMe",
+    "https://api.telegram.org/bottest-token/sendMessage",
+    "https://api.telegram.org/botnew-token/getMe",
+    "https://api.telegram.org/botnew-token/sendMessage",
+  ]);
 });
 
 it("logs the error and answers 200 when Telegram does not answer in time", async () => {
