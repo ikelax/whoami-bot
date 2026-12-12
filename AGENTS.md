@@ -92,9 +92,9 @@ The bot is tiny; keep the code tiny too.
   are set by `scripts/setup.ts`, never at request time.
 - `bot.catch` does not apply with webhooks. All handlers sit behind one
   `bot.errorBoundary(handler)` that logs the error with `console.error` (visible in Workers logs).
-- Create a new bot for each request, so it uses the current bindings
-  ([ADR 0008](docs/adr/0008-new-bot-per-request.md)). Its info comes from the `BOT_INFO` secret,
-  so the Worker never calls `getMe` ([ADR 0009](docs/adr/0009-bot-info-from-a-secret.md)).
+- Create a new bot for each request, so it uses the current bindings. Its info comes from the
+  `BOT_INFO` secret, so the Worker never calls `getMe`
+  ([ADR 0008](docs/adr/0008-new-bot-per-request.md)).
 - Configuration comes from the Worker's `env` binding, typed by `wrangler types`. The production
   bot's values are in `.prod.vars`: `npm run deploy` uploads them as Worker secrets and
   `npm run setup:prod` sets the webhook with them. Locally, a separate test bot is used: its

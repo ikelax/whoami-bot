@@ -29,7 +29,7 @@ openssl rand -hex 32
 ```
 
 Get each bot's info once with `getMe` and put its `result` as one line of JSON, in single quotes,
-into `BOT_INFO` ([ADR 0009](docs/adr/0009-bot-info-from-a-secret.md)):
+into `BOT_INFO` ([ADR 0008](docs/adr/0008-new-bot-per-request.md)):
 
 ```sh
 curl "https://api.telegram.org/bot<token>/getMe"
