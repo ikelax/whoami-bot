@@ -21,7 +21,7 @@
 - grammY initializes the bot (`getMe`) before its webhook timeout starts and retries `getMe`,
   e.g. after a `429` for `retry_after` seconds. On a cold start, the answer to Telegram could
   therefore take much longer than 10 s, and Telegram would resend the update (SPEC.md,
-  "Errors"). The same was found in a review of the mensa-bot, which is built the same way.
+  "Errors").
 - Bounding `getMe` instead would not help: if it fails, the Worker would have to tell valid
   updates from other requests before grammY checks the secret token, i.e. check it itself.
 
